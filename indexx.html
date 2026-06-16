@@ -1,0 +1,283 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform, AnimatePresence } from 'framer-motion';
+import { Thermometer, Waves, Activity, Zap, Search, Fingerprint, Box } from 'lucide-react';
+
+/**
+ * THE ABYSSAL REGISTRY: SPECIMEN 0042-V
+ * A distinctive UI designed for deep-sea taxonomists.
+ * 
+ * Signature: The "Photophore" Cursor — Text is barely legible until 
+ * illuminated by the user's localized light source.
+ */
+
+const AbyssalRegistry = () => {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  const containerRef = useRef(null);
+  
+  // Depth Tracking Logic
+  const { scrollYProgress } = useScroll();
+  const smoothY = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const depthValue = useTransform(smoothY, [0, 1], [6420, 9850]);
+  const [currentDepth, setCurrentDepth] = useState(6420);
+
+  useEffect(() => {
+    const unsubscribe = depthValue.onChange((v) => setCurrentDepth(Math.floor(v)));
+    return () => unsubscribe();
+  }, [depthValue]);
+
+  const handleMouseMove = (e) => {
+    setMousePos({ x: e.clientX, y: e.clientY });
+  };
+
+  return (
+    <div 
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
+      className="relative min-h-[500vh] bg-[#020617] text-[#F8FAFC] font-sans selection:bg-[#22D3EE] selection:text-[#020617] overflow-x-hidden"
+      style={{ cursor: 'none' }}
+    >
+      {/* 1. TOCH / PHOTOPHORE EFFECT */}
+      <div 
+        className="fixed pointer-events-none z-[9999] w-[500px] h-[500px] rounded-full transition-opacity duration-500"
+        style={{
+          left: mousePos.x - 250,
+          top: mousePos.y - 250,
+          opacity: isHovering ? 1 : 0,
+          background: 'radial-gradient(circle, rgba(34, 211, 238, 0.15) 0%, rgba(131, 140, 248, 0.05) 45%, transparent 70%)',
+          mixBlendMode: 'screen',
+        }}
+      />
+      
+      {/* 2. PERSISTENT NAVIGATION & DEPTH GAUGE */}
+      <nav className="fixed top-0 left-0 w-full p-8 flex justify-between items-start z-50 mix-blend-difference">
+        <div className="font-mono text-[10px] tracking-[0.4em] uppercase text-[#0E7490]">
+          Registry <br /> Archive — 2024
+        </div>
+        <div className="text-right">
+          <div className="font-mono text-[#22D3EE] text-[10px] mb-1 tracking-widest uppercase italic">
+            Hadal Depth Gauge
+          </div>
+          <div className="text-5xl font-light tracking-tighter tabular-nums">
+            {currentDepth.toLocaleString()}<span className="text-sm ml-1 text-[#0E7490]">M</span>
+          </div>
+        </div>
+      </nav>
+
+      {/* 3. HERO SECTION */}
+      <section className="relative h-screen flex flex-col justify-center px-8 md:px-24">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          className="font-mono text-[#0E7490] text-xs mb-6 tracking-[0.5em]"
+        >
+          SPECIMEN_FILE // HADAL_ID_042
+        </motion.div>
+        
+        <h1 className="text-7xl md:text-[13rem] font-serif italic leading-[0.8] mb-12 opacity-10 hover:opacity-100 transition-opacity duration-1000">
+          Vampyro<br />
+          <span className="ml-[0.2em] text-[#818CF8]">theuthis</span>
+        </h1>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-end">
+          <div className="col-span-1 space-y-6">
+            <p className="text-lg leading-relaxed text-slate-500 font-light italic border-l border-[#0E7490] pl-6">
+              "The vampire squid from hell." A living relic of the cephalopod lineage, 
+              residing within the Oxygen Minimum Zone.
+            </p>
+          </div>
+          <div className="col-span-2 flex flex-wrap gap-12 font-mono text-[10px] text-[#22D3EE] tracking-widest">
+            <Stat label="TEMP" value="2.1°C" />
+            <Stat label="PRESS" value="61.2 MPA" />
+            <Stat label="OXY" value="0.04 ML/L" />
+            <Stat label="PH" value="7.62" />
+          </div>
+        </div>
+      </section>
+
+      {/* 4. ASYMMETRICAL DATA BLOCKS */}
+      <section className="relative py-32 px-8 md:px-24">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          
+          {/* Left Column - Biological Description */}
+          <motion.div 
+            style={{ y: useTransform(smoothY, [0, 1], [0, -100]) }}
+            className="md:col-span-5 space-y-24"
+          >
+            <div className="group transition-opacity duration-500 opacity-20 hover:opacity-100">
+              <label className="font-mono text-[#22D3EE] text-[10px] block mb-4 underline decoration-[#0E7490] underline-offset-8">01. MORPHOLOGY</label>
+              <h2 className="text-4xl font-serif mb-6 italic">Velvet black, eyes of blue.</h2>
+              <p className="text-slate-400 leading-relaxed font-light">
+                Despite its name, it is neither a squid nor an octopus. Its eight arms are 
+                connected by a web of skin, forming a "cloak" that it can pull over itself 
+                when threatened, exposing rows of soft, fleshy spines.
+              </p>
+            </div>
+
+            <div className="group transition-opacity duration-500 opacity-20 hover:opacity-100">
+              <label className="font-mono text-[#22D3EE] text-[10px] block mb-4 underline decoration-[#0E7490] underline-offset-8">02. SENSORY ARRAYS</label>
+              <h2 className="text-4xl font-serif mb-6 italic">Filaments in the void.</h2>
+              <p className="text-slate-400 leading-relaxed font-light">
+                Two long, retractile filaments allow the specimen to detect vibrations 
+                in a lightless environment. These filaments are unique to the order 
+                <span className="text-[#818CF8]"> Vampyromorphida</span>.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Right Column - Specimen Visualization */}
+          <div className="md:col-span-7 flex justify-center items-center relative py-24">
+             {/* The "Ghost" in the machine */}
+             <div className="relative w-full aspect-square max-w-lg">
+                <motion.div 
+                   animate={{ 
+                     scale: [1, 1.05, 1],
+                     rotate: [0, 5, 0],
+                   }}
+                   transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                   className="absolute inset-0 border-[0.5px] border-[#22D3EE]/20 rounded-full"
+                />
+                <motion.div 
+                   animate={{ 
+                     scale: [1.1, 1, 1.1],
+                     rotate: [0, -5, 0],
+                   }}
+                   transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                   className="absolute inset-8 border-[0.5px] border-[#818CF8]/20 rounded-full"
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                   <div className="w-1 h-1 bg-[#22D3EE] rounded-full shadow-[0_0_15px_#22D3EE]" />
+                </div>
+                {/* Randomly floating sensor data labels */}
+                <SensorLabel top="20%" left="10%" text="PHOTO_ORG_A" />
+                <SensorLabel top="70%" left="80%" text="LAT_SENS_04" />
+                <SensorLabel top="40%" left="90%" text="WEB_INTEG_98%" />
+             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. THE BIOLUMINESCENCE INTERACTIVE */}
+      <section className="relative min-h-screen flex flex-col justify-center px-8 md:px-24 bg-[#01040a]">
+        <div className="max-w-4xl">
+          <h3 className="font-mono text-[#22D3EE] text-sm mb-12 flex items-center gap-4">
+            <Zap size={16} /> PHOTOPHORE ANALYSIS
+          </h3>
+          
+          <div className="grid grid-cols-1 gap-px bg-[#0E7490]/20 border border-[#0E7490]/20">
+            <DetailRow 
+              num="01" 
+              title="Arm-Tip Photophores" 
+              desc="The specimen uses these to create 'moving lights' that mimic the appearance of a retreating prey, confusing predators."
+            />
+            <DetailRow 
+              num="02" 
+              title="Basal Fin Organs" 
+              desc="Large organs located at the base of the fins that produce a steady, dim glow to mask the specimen's silhouette from below."
+            />
+            <DetailRow 
+              num="03" 
+              title="Bioluminescent Mucus" 
+              desc="When agitated, it expels a cloud of glowing particles, creating a dazzling diverson before disappearing into the murk."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. SUBMISSION PORTAL (FOOTER) */}
+      <footer className="relative h-screen flex flex-col items-center justify-center px-8 text-center">
+        <motion.div 
+          initial={{ height: 0 }}
+          whileInView={{ height: 160 }}
+          className="w-px bg-gradient-to-b from-transparent via-[#22D3EE] to-transparent mb-12"
+        />
+        <h2 className="text-5xl md:text-7xl font-serif italic mb-8 opacity-20 hover:opacity-100 transition-opacity duration-700">
+          The archive is never <br /> truly complete.
+        </h2>
+        <p className="font-mono text-[10px] text-[#0E7490] uppercase tracking-[0.3em] mb-12">
+          New sightings require taxonomic verification
+        </p>
+        
+        <button className="group relative px-12 py-6 overflow-hidden">
+          <div className="absolute inset-0 border border-[#22D3EE] opacity-30 group-hover:opacity-100 transition-opacity" />
+          <div className="absolute inset-0 bg-[#22D3EE] translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+          <span className="relative font-mono text-xs tracking-widest text-[#22D3EE] group-hover:text-[#020617] transition-colors">
+            SUBMIT_NEW_SIGHTING_
+          </span>
+        </button>
+
+        <div className="absolute bottom-12 left-12 font-mono text-[9px] text-[#0E7490] flex gap-8">
+          <span>LAT: 48.8566° N</span>
+          <span>LONG: 2.3522° E</span>
+        </div>
+      </footer>
+
+      {/* STYLES FOR FONTS */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,100..900&family=Inter:wght@300;400&family=JetBrains+Mono:ital@0;1&display=swap');
+        
+        :root {
+          --font-serif: 'Fraunces', serif;
+          --font-sans: 'Inter', sans-serif;
+          --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        .font-serif { font-family: var(--font-serif); }
+        .font-sans { font-family: var(--font-sans); }
+        .font-mono { font-family: var(--font-mono); }
+
+        body {
+          cursor: none;
+          background-color: #020617;
+        }
+
+        /* Subtle noise texture */
+        body::before {
+          content: "";
+          position: fixed;
+          top: 0; left: 0; width: 100%; height: 100%;
+          opacity: 0.03;
+          pointer-events: none;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3BaseFilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/feFilter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+          z-index: 10000;
+        }
+      `}} />
+    </div>
+  );
+};
+
+/* UI Helper Components */
+
+const Stat = ({ label, value }) => (
+  <div className="flex flex-col gap-2">
+    <span className="text-[#0E7490]">{label}</span>
+    <span className="text-white text-base font-light italic">{value}</span>
+  </div>
+);
+
+const SensorLabel = ({ top, left, text }) => (
+  <div className="absolute font-mono text-[8px] text-[#22D3EE] opacity-30 flex items-center gap-2" style={{ top, left }}>
+    <div className="w-4 h-px bg-[#22D3EE]" /> {text}
+  </div>
+);
+
+const DetailRow = ({ num, title, desc }) => (
+  <div className="group bg-[#020617] p-8 md:p-12 hover:bg-[#020617]/50 transition-all cursor-crosshair">
+    <div className="flex flex-col md:flex-row gap-8 items-start">
+      <span className="font-mono text-[#0E7490] text-xs pt-1">{num} —</span>
+      <div className="flex-1">
+        <h4 className="text-2xl font-serif italic mb-4 text-slate-300 group-hover:text-[#22D3EE] transition-colors">{title}</h4>
+        <p className="text-slate-500 leading-relaxed max-w-2xl opacity-20 group-hover:opacity-100 transition-opacity duration-700">
+          {desc}
+        </p>
+      </div>
+      <div className="hidden md:block opacity-0 group-hover:opacity-100 transition-opacity">
+        <Fingerprint className="text-[#22D3EE]" size={20} />
+      </div>
+    </div>
+  </div>
+);
+
+export default AbyssalRegistry;
